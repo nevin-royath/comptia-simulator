@@ -1,0 +1,762 @@
+<!doctype html>
+<!--
+  CompTIA A+ 220-1201 Exam Simulator
+  exam.html — Exam Engine Shell (shared by all 10 exams)
+  Save to: comptia-simulator/exam.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CompTIA A+ 220-1201 | Exam</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- ══════════════════════════════════════════
+     SCREEN 1: HOME (exam-specific landing)
+     ══════════════════════════════════════════ -->
+    <div id="screen-home" class="screen active">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          background:
+            radial-gradient(
+              ellipse at 30% 30%,
+              rgba(79, 142, 247, 0.07),
+              transparent 55%
+            ),
+            radial-gradient(
+              ellipse at 70% 70%,
+              rgba(124, 92, 191, 0.06),
+              transparent 55%
+            );
+        "
+      >
+        <div class="home-card">
+          <!-- Top accent bar injected via JS -->
+          <div class="home-card-top">
+            <div class="home-icon">🖥️</div>
+            <div class="home-title">
+              <h1 id="home-exam-title">CompTIA A+ Core 1</h1>
+              <p id="home-exam-subtitle">220-1201 Exam Simulator</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px">
+            <span class="exam-difficulty-badge">⚡ Extreme Difficulty</span>
+          </div>
+
+          <!-- Exam stats -->
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="info-box-val">90</div>
+              <div class="info-box-lbl">Questions</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-val">90</div>
+              <div class="info-box-lbl">Minutes</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-val">675</div>
+              <div class="info-box-lbl">To Pass</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-val">900</div>
+              <div class="info-box-lbl">Max Score</div>
+            </div>
+          </div>
+
+          <!-- Domain pills injected via JS -->
+          <div class="domain-pills" id="home-domain-pills"></div>
+
+          <!-- History box -->
+          <div class="history-box">
+            <h3>Your History</h3>
+            <div class="hist-row">
+              <span>Status</span> <span id="hist-status">Not Started</span>
+            </div>
+            <div class="hist-row">
+              <span>Best Score</span><span id="hist-best">—</span>
+            </div>
+            <div class="hist-row">
+              <span>Attempts</span> <span id="hist-attempts">0</span>
+            </div>
+            <div class="hist-row">
+              <span>Last Taken</span><span id="hist-date">—</span>
+            </div>
+          </div>
+
+          <button
+            class="btn-start-exam"
+            id="btn-start-exam"
+            onclick="ExamApp.handleStart()"
+          >
+            ▶ Begin Exam
+          </button>
+          <button
+            class="btn-review-last"
+            id="btn-review-last"
+            style="display: none"
+            onclick="ExamApp.openReview()"
+          >
+            📋 Review Last Attempt
+          </button>
+          <button
+            class="btn-review-last"
+            style="margin-top: 6px"
+            onclick="ExamApp.goHome()"
+          >
+            🏠 Back to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN 2: EXAM
+     ══════════════════════════════════════════ -->
+    <div id="screen-exam" class="screen">
+      <div id="exam-layout">
+        <!-- ── SIDEBAR ── -->
+        <div id="sidebar">
+          <div id="sb-header">
+            <h3>Navigator</h3>
+            <div class="legend">
+              <div class="leg-item">
+                <div class="leg-dot ld-curr"></div>
+                Current
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot ld-ans"></div>
+                Done
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot ld-flag"></div>
+                Flag
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot ld-pbq"></div>
+                PBQ
+              </div>
+            </div>
+          </div>
+          <div id="q-grid-wrap">
+            <div class="q-grid" id="q-grid"></div>
+          </div>
+          <div id="sb-stats">
+            <div class="sb-stat-row">
+              <span>Answered</span><span id="s-answered">0/90</span>
+            </div>
+            <div class="sb-stat-row">
+              <span>Flagged</span> <span id="s-flagged">0</span>
+            </div>
+            <div class="sb-stat-row">
+              <span>Remaining</span><span id="s-remaining">90</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MAIN PANEL ── -->
+        <div id="main-panel">
+          <!-- Exam Header -->
+          <div id="exam-header">
+            <span id="exam-title-text">CompTIA A+ 220-1201</span>
+            <div class="header-actions">
+              <button class="hdr-btn" id="mode-chip">EXAM MODE</button>
+              <button class="hdr-btn" onclick="ExamApp.goHome()">
+                🏠 Dashboard
+              </button>
+            </div>
+            <div id="timer">90:00</div>
+          </div>
+
+          <!-- Question Area -->
+          <div id="q-area">
+            <!-- Question Header -->
+            <div id="q-header">
+              <span id="q-number-label">Question 1 of 90</span>
+              <div id="q-badges"></div>
+              <span
+                id="reading-timer"
+                style="margin-left: auto; font-size: 10px; color: var(--tx2)"
+              ></span>
+            </div>
+
+            <!-- Tool Buttons -->
+            <div id="q-tools">
+              <button
+                class="tool-btn"
+                id="tool-simplify"
+                onclick="ExamApp.toggleSimplify()"
+              >
+                🔍 Simplify
+              </button>
+              <button
+                class="tool-btn"
+                id="tool-focus"
+                onclick="ExamApp.toggleFocus()"
+              >
+                🎯 Focus
+              </button>
+              <button
+                class="tool-btn"
+                id="tool-highlight"
+                onclick="ExamApp.toggleHighlight()"
+              >
+                ✨ Highlight
+              </button>
+            </div>
+
+            <!-- Simplified Box -->
+            <div id="simplified-box" style="display: none">
+              <div class="simp-label">📌 Plain English Version</div>
+              <div id="simplified-text"></div>
+            </div>
+
+            <!-- Question Text -->
+            <div id="q-text"></div>
+
+            <!-- MCQ Options -->
+            <div id="options-area"></div>
+
+            <!-- PBQ Area -->
+            <div id="pbq-area" style="display: none"></div>
+
+            <!-- Explanation (shown post-submit) -->
+            <div id="explanation-box" style="display: none">
+              <div class="exp-label">✅ Explanation</div>
+              <div class="exp-text" id="explanation-text"></div>
+            </div>
+          </div>
+          <!-- /q-area -->
+
+          <!-- Navigation Bar -->
+          <div id="q-nav">
+            <button
+              class="btn"
+              id="btn-prev"
+              onclick="ExamApp.navigate(-1)"
+              disabled
+            >
+              ← Prev
+            </button>
+            <div class="nav-center">
+              <button id="flag-btn" onclick="ExamApp.toggleFlag()">
+                🚩 Flag
+              </button>
+              <button class="btn" id="btn-next" onclick="ExamApp.navigate(1)">
+                Next →
+              </button>
+              <button
+                id="submit-btn"
+                onclick="ExamApp.confirmSubmit()"
+                style="display: none"
+              >
+                Submit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- /main-panel -->
+      </div>
+      <!-- /exam-layout -->
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN 3: REVIEW
+     ══════════════════════════════════════════ -->
+    <div id="screen-review" class="screen">
+      <div class="review-header">
+        <h1 id="review-title">Exam Review</h1>
+        <p id="review-subtitle">
+          Review your answers, explanations and performance analytics.
+        </p>
+      </div>
+      <div class="review-body" id="review-body">
+        <!-- Injected by UI.renderReview() -->
+      </div>
+    </div>
+
+    <!-- ── CONFIRM MODAL ── -->
+    <div class="modal-overlay" id="confirm-modal">
+      <div class="modal">
+        <h2 id="modal-title">Confirm</h2>
+        <p id="modal-body">Are you sure?</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="UI.closeModal()">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="modal-confirm-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOAST ── -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ══════════════════════════════════════════
+     SCRIPTS — load order matters
+     ══════════════════════════════════════════ -->
+    <script src="logic/storage.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="logic/pbq.js"></script>
+    <script src="logic/ui.js"></script>
+    <!-- Exam question bank — swapped per exam via URL param -->
+    <script id="question-bank-script" src="data/exam1.js"></script>
+
+    <script>
+      /* =====================================================
+   ExamApp — wires everything together
+   This is the only file-specific glue code.
+   ===================================================== */
+      const ExamApp = (() => {
+        /* ── EXAM CONFIGS (mirrors index.html) ── */
+        const EXAM_CONFIGS = {
+          1: {
+            id: 1,
+            title: "Hardware Deep Dive",
+            subtitle: "Components, Installation & Diagnostics",
+            pbqType: "drag-drop",
+            color1: "#4f8ef7",
+            color2: "#2563eb",
+            domains: [
+              "Hardware",
+              "Networking",
+              "Troubleshooting",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+          2: {
+            id: 2,
+            title: "Networking Extreme",
+            subtitle: "Protocols, Configs & Infrastructure",
+            pbqType: "config-sim",
+            color1: "#22d3ee",
+            color2: "#0891b2",
+            domains: [
+              "Networking",
+              "Hardware",
+              "Troubleshooting",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+          3: {
+            id: 3,
+            title: "Troubleshooting Gauntlet",
+            subtitle: "Diagnosis, Isolation & Resolution",
+            pbqType: "drag-drop",
+            color1: "#ef4444",
+            color2: "#b91c1c",
+            domains: [
+              "Troubleshooting",
+              "Hardware",
+              "Networking",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+          4: {
+            id: 4,
+            title: "Mobile & Virtualization",
+            subtitle: "Devices, MDM, Hypervisors & Cloud",
+            pbqType: "config-sim",
+            color1: "#a78bfa",
+            color2: "#7c3aed",
+            domains: [
+              "Mobile Devices",
+              "Virtualization",
+              "Hardware",
+              "Networking",
+              "Troubleshooting",
+            ],
+          },
+          5: {
+            id: 5,
+            title: "Mixed Extreme I",
+            subtitle: "Cross-Domain Elimination Challenge",
+            pbqType: "drag-drop",
+            color1: "#f59e0b",
+            color2: "#d97706",
+            domains: [
+              "Hardware",
+              "Networking",
+              "Troubleshooting",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+          6: {
+            id: 6,
+            title: "Storage, Power & Printers",
+            subtitle: "Media, RAID, PSU & Output Devices",
+            pbqType: "config-sim",
+            color1: "#22c55e",
+            color2: "#16a34a",
+            domains: [
+              "Hardware",
+              "Troubleshooting",
+              "Networking",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+          7: {
+            id: 7,
+            title: "Security & Cloud",
+            subtitle: "Access Control, MDM & Cloud Services",
+            pbqType: "drag-drop",
+            color1: "#f97316",
+            color2: "#ea580c",
+            domains: [
+              "Networking",
+              "Virtualization",
+              "Hardware",
+              "Troubleshooting",
+              "Mobile Devices",
+            ],
+          },
+          8: {
+            id: 8,
+            title: "Advanced Networking II",
+            subtitle: "Subnetting, VLANs & Enterprise Infrastructure",
+            pbqType: "config-sim",
+            color1: "#06b6d4",
+            color2: "#0284c7",
+            domains: [
+              "Networking",
+              "Hardware",
+              "Troubleshooting",
+              "Virtualization",
+              "Mobile Devices",
+            ],
+          },
+          9: {
+            id: 9,
+            title: "Hardware Failure & Recovery",
+            subtitle: "Fault Isolation, Data Recovery & Repair",
+            pbqType: "drag-drop",
+            color1: "#e879f9",
+            color2: "#c026d3",
+            domains: [
+              "Hardware",
+              "Troubleshooting",
+              "Storage",
+              "Networking",
+              "Mobile Devices",
+            ],
+          },
+          10: {
+            id: 10,
+            title: "Full Simulation Exam",
+            subtitle: "All Domains · CompTIA Authentic Style",
+            pbqType: "config-sim",
+            color1: "#4f8ef7",
+            color2: "#a78bfa",
+            domains: [
+              "Hardware",
+              "Networking",
+              "Troubleshooting",
+              "Mobile Devices",
+              "Virtualization",
+            ],
+          },
+        };
+
+        let _examId = 1;
+        let _mode = "start";
+        let _config = null;
+
+        /* ── BOOT ── */
+        function boot() {
+          // Read URL params: exam.html?exam=2&mode=continue
+          const params = new URLSearchParams(window.location.search);
+          _examId = parseInt(params.get("exam")) || 1;
+          _mode = params.get("mode") || "start";
+          _config = EXAM_CONFIGS[_examId] || EXAM_CONFIGS[1];
+
+          // Dynamically load the correct question bank
+          _loadQuestionBank(_examId, () => {
+            _initExam();
+          });
+        }
+
+        function _loadQuestionBank(examId, callback) {
+          // Remove existing question bank script if any
+          const existing = document.getElementById("question-bank-script");
+          if (existing) existing.remove();
+
+          const script = document.createElement("script");
+          script.id = "question-bank-script";
+          script.src = `data/exam${examId}.js`;
+          script.onload = () => {
+            console.log("Script loaded:", `data/exam${examId}.js`);
+            console.log("EXAM_QUESTIONS:", window.EXAM_QUESTIONS);
+            callback();
+          };
+          script.onerror = (e) => {
+            alert(
+              `Question bank for Exam ${examId} not found.\nMake sure data/exam${examId}.js exists.`,
+            );
+          };
+          document.head.appendChild(script);
+        }
+
+        function _initExam() {
+          // Initialise engine with this exam's config
+          Engine.init({
+            examId: _config.id,
+            title: _config.title,
+            subtitle: _config.subtitle,
+            pbqType: _config.pbqType,
+          });
+
+          // Load the question bank (set by exam1.js etc. as window.EXAM_QUESTIONS)
+          const questionBank = window.EXAM_QUESTIONS || [];
+          if (!questionBank.length) {
+            alert(
+              "No questions loaded. Check that EXAM_QUESTIONS is exported from the data file.",
+            );
+            return;
+          }
+
+          Engine.loadQuestions(questionBank);
+
+          // Render home screen
+          _renderHome();
+
+          // If mode is 'continue', go straight to exam
+          if (_mode === "continue") {
+            const hadProgress = Engine.loadProgress();
+            if (hadProgress) {
+              startExam();
+              return;
+            }
+          }
+
+          // If mode is 'review', go straight to review
+          if (_mode === "review") {
+            openReview();
+            return;
+          }
+
+          UI.showScreen("screen-home");
+        }
+
+        function _renderHome() {
+          // Accent bar
+          const card = document.querySelector(".home-card");
+          if (card) {
+            let bar = card.querySelector(".home-accent-bar");
+            if (!bar) {
+              bar = document.createElement("div");
+              bar.className = "home-accent-bar";
+              bar.style.cssText = `position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,${_config.color1},${_config.color2})`;
+              card.style.position = "relative";
+              card.prepend(bar);
+            }
+          }
+
+          // Title & subtitle
+          const titleEl = document.getElementById("home-exam-title");
+          if (titleEl)
+            titleEl.textContent = `CompTIA A+ Core 1 — Exam ${_examId}`;
+          const subEl = document.getElementById("home-exam-subtitle");
+          if (subEl) subEl.textContent = _config.subtitle;
+
+          // Domain pills
+          const pillsEl = document.getElementById("home-domain-pills");
+          if (pillsEl) {
+            pillsEl.innerHTML = (_config.domains || [])
+              .map(
+                (d, i) =>
+                  `<span class="dpill" style="background:${["#1e3a5f", "#1e3f2f", "#3f1e1e", "#3f2d1e", "#2d1e3f"][i % 5]};color:${_config.color1}">${d}</span>`,
+              )
+              .join("");
+          }
+
+          // History
+          const result = Storage.loadResult(_examId);
+          UI.renderHomeScreen(_config, result);
+        }
+
+        /* ── HANDLE START BUTTON ── */
+        function handleStart() {
+          const result = Storage.loadResult(_examId);
+          if (result && result.status === "in-progress") {
+            // Resume
+            Engine.loadProgress();
+            startExam();
+          } else {
+            // Fresh start — clear any old progress
+            Engine.freshStart();
+            Engine.loadQuestions(window.EXAM_QUESTIONS || []);
+            startExam();
+          }
+        }
+
+        /* ── START EXAM ── */
+        function startExam() {
+          UI.showScreen("screen-exam");
+          document.getElementById("exam-title-text").textContent =
+            `Exam ${_examId} — ${_config.title}`;
+
+          UI.buildGrid(Engine.state.questions);
+          UI.renderQuestion(Engine.state.currentQ);
+
+          Engine.startTimer(
+            (secs) => UI.updateTimer(secs),
+            () => {
+              UI.toast("⏱ Time is up! Submitting exam...", "error", 4000);
+              setTimeout(submitExam, 1500);
+            },
+          );
+
+          Engine.startAutoSave();
+        }
+
+        /* ── NAVIGATION ── */
+        function navigate(direction) {
+          Engine.navigate(
+            direction,
+            () => {},
+            (idx) => {
+              UI.renderQuestion(idx);
+              UI.updateGrid();
+            },
+          );
+        }
+
+        /* ── TOOLS ── */
+        function toggleSimplify() {
+          Engine.toggleSimplify();
+          UI.renderQuestion(Engine.state.currentQ);
+        }
+        function toggleFocus() {
+          Engine.toggleFocus();
+          UI.renderQuestion(Engine.state.currentQ);
+        }
+        function toggleHighlight() {
+          Engine.toggleHighlight();
+          UI.renderQuestion(Engine.state.currentQ);
+        }
+
+        /* ── FLAG ── */
+        function toggleFlag() {
+          Engine.toggleFlag(Engine.state.currentQ);
+          UI.updateGrid();
+        }
+
+        /* ── SUBMIT ── */
+        function confirmSubmit() {
+          const unanswered =
+            Engine.getTotalQuestions() - Engine.getAnsweredCount();
+          if (unanswered > 0) {
+            UI.confirmAction(
+              "Submit Exam?",
+              `You have ${unanswered} unanswered question(s). Once submitted you cannot change answers. Submit now?`,
+              "Submit",
+              submitExam,
+            );
+          } else {
+            UI.confirmAction(
+              "Submit Exam?",
+              "All questions answered. Submit your exam for scoring?",
+              "Submit",
+              submitExam,
+            );
+          }
+        }
+
+        function submitExam() {
+          const result = Engine.submitExam();
+          if (!result) return;
+
+          document.getElementById("review-title").textContent =
+            `Exam ${_examId} Review — ${_config.title}`;
+          document.getElementById("review-subtitle").textContent =
+            `Attempt ${result.attempts} · ${result.lastAttempt}`;
+
+          UI.renderReview(
+            result,
+            Engine.state.questions,
+            Engine.state.optionOrders,
+          );
+          UI.showScreen("screen-review");
+          UI.toast(
+            result.passed
+              ? `✅ PASS! Score: ${result.score}/900`
+              : `❌ Score: ${result.score}/900 — Below 675. Review your answers below.`,
+            result.passed ? "success" : "error",
+            5000,
+          );
+        }
+
+        /* ── REVIEW ── */
+        function openReview() {
+          const result = Storage.loadResult(_examId);
+          if (!result || result.status !== "completed") {
+            UI.toast("No completed exam found for review.", "error");
+            return;
+          }
+          // Rehydrate answers and option orders
+          Engine.state.answers = result.answers || {};
+          Engine.state.optionOrders = Storage.loadOptionOrders(_examId);
+          Engine.state.submitted = true;
+
+          document.getElementById("review-title").textContent =
+            `Exam ${_examId} Review — ${_config.title}`;
+          document.getElementById("review-subtitle").textContent =
+            `Attempt ${result.attempts} · ${result.lastAttempt}`;
+
+          UI.renderReview(
+            result,
+            Engine.state.questions,
+            Engine.state.optionOrders,
+          );
+          UI.showScreen("screen-review");
+        }
+
+        /* ── RETAKE ── */
+        function retakeExam() {
+          Engine.retake(window.EXAM_QUESTIONS || []);
+          Storage.clearProgress(_examId);
+          startExam();
+        }
+
+        /* ── GO HOME ── */
+        function goHome() {
+          window.location.href = "index.html";
+        }
+
+        /* ── BOOT ── */
+        window.addEventListener("DOMContentLoaded", boot);
+
+        /* ── PUBLIC API ── */
+        return {
+          boot,
+          handleStart,
+          startExam,
+          navigate,
+          toggleSimplify,
+          toggleFocus,
+          toggleHighlight,
+          toggleFlag,
+          confirmSubmit,
+          submitExam,
+          openReview,
+          retakeExam,
+          goHome,
+        };
+      })();
+
+      /* Expose to inline onclick handlers */
+      window.ExamApp = ExamApp;
+    </script>
+  </body>
+</html>

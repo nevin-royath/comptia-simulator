@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+  CompTIA A+ 220-1201 Exam Simulator
+  index.html — Dashboard
+  Save to: comptia-simulator/index.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CompTIA A+ 220-1201 | Exam Simulator Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* Dashboard-specific body override */
+      html,
+      body {
+        height: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── HEADER ── -->
+    <header class="dash-header">
+      <div class="dash-logo">
+        <div class="dash-logo-icon">🖥️</div>
+        <div class="dash-logo-text">
+          <h1>CompTIA A+ Core 1</h1>
+          <p>
+            Exam Code: 220-1201 &nbsp;·&nbsp; 10-Exam Extreme Difficulty
+            Simulator
+          </p>
+        </div>
+      </div>
+      <div class="dash-header-stats">
+        <div class="hstat">
+          <div class="hstat-val" id="stat-completed">0</div>
+          <div class="hstat-lbl">Completed</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="stat-passed">0</div>
+          <div class="hstat-lbl">Passed</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="stat-best">—</div>
+          <div class="hstat-lbl">Best Score</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="stat-attempts">0</div>
+          <div class="hstat-lbl">Total Attempts</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── PROGRESS BAR ── -->
+    <div class="dash-progress">
+      <div class="dash-progress-label">
+        <span>Overall Progress</span>
+        <span id="progress-text">0 of 10 exams completed</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- ── MAIN ── -->
+    <main class="dash-main">
+      <div class="section-title">Exam Series</div>
+      <div class="exam-grid" id="exam-grid">
+        <!-- Cards injected by JS -->
+      </div>
+    </main>
+
+    <!-- ── CONFIRM MODAL ── -->
+    <div class="modal-overlay" id="confirm-modal">
+      <div class="modal">
+        <h2 id="modal-title">Confirm</h2>
+        <p id="modal-body">Are you sure?</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="UI.closeModal()">
+            Cancel
+          </button>
+          <button class="btn btn-danger" id="modal-confirm-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOAST ── -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ── SCRIPTS ── -->
+    <script src="logic/storage.js"></script>
+    <script src="logic/ui.js"></script>
+
+    <script>
+      /* =====================================================
+     EXAM METADATA
+     All 10 exams defined here.
+     To add more exams, extend this array and create
+     the matching data/examN.js file.
+     ===================================================== */
+      const EXAMS_META = [
+        {
+          id: 1,
+          title: "Hardware Deep Dive",
+          subtitle: "Components, Installation & Diagnostics",
+          pbqType: "drag-drop",
+          domains: [
+            "Hardware",
+            "Networking",
+            "Troubleshooting",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#1e3a5f", "#1e3f2f", "#3f1e1e", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#4f8ef7",
+          color1: "#4f8ef7",
+          color2: "#2563eb",
+        },
+        {
+          id: 2,
+          title: "Networking Extreme",
+          subtitle: "Protocols, Configs & Infrastructure",
+          pbqType: "config-sim",
+          domains: [
+            "Networking",
+            "Hardware",
+            "Troubleshooting",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#1e3f2f", "#1e3a5f", "#3f1e1e", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#22d3ee",
+          color1: "#22d3ee",
+          color2: "#0891b2",
+        },
+        {
+          id: 3,
+          title: "Troubleshooting Gauntlet",
+          subtitle: "Diagnosis, Isolation & Resolution",
+          pbqType: "drag-drop",
+          domains: [
+            "Troubleshooting",
+            "Hardware",
+            "Networking",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#3f1e1e", "#1e3a5f", "#1e3f2f", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#ef4444",
+          color1: "#ef4444",
+          color2: "#b91c1c",
+        },
+        {
+          id: 4,
+          title: "Mobile & Virtualization",
+          subtitle: "Devices, MDM, Hypervisors & Cloud",
+          pbqType: "config-sim",
+          domains: [
+            "Mobile Devices",
+            "Virtualization",
+            "Hardware",
+            "Networking",
+            "Troubleshooting",
+          ],
+          domainColors: ["#3f2d1e", "#2d1e3f", "#1e3a5f", "#1e3f2f", "#3f1e1e"],
+          accentColor: "#a78bfa",
+          color1: "#a78bfa",
+          color2: "#7c3aed",
+        },
+        {
+          id: 5,
+          title: "Mixed Extreme I",
+          subtitle: "Cross-Domain Elimination Challenge",
+          pbqType: "drag-drop",
+          domains: [
+            "Hardware",
+            "Networking",
+            "Troubleshooting",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#1e3a5f", "#1e3f2f", "#3f1e1e", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#f59e0b",
+          color1: "#f59e0b",
+          color2: "#d97706",
+        },
+        {
+          id: 6,
+          title: "Storage, Power & Printers",
+          subtitle: "Media, RAID, PSU & Output Devices",
+          pbqType: "config-sim",
+          domains: [
+            "Hardware",
+            "Troubleshooting",
+            "Networking",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#1e3a5f", "#3f1e1e", "#1e3f2f", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#22c55e",
+          color1: "#22c55e",
+          color2: "#16a34a",
+        },
+        {
+          id: 7,
+          title: "Security & Cloud",
+          subtitle: "Access Control, MDM & Cloud Services",
+          pbqType: "drag-drop",
+          domains: [
+            "Networking",
+            "Virtualization",
+            "Hardware",
+            "Troubleshooting",
+            "Mobile Devices",
+          ],
+          domainColors: ["#1e3f2f", "#2d1e3f", "#1e3a5f", "#3f1e1e", "#3f2d1e"],
+          accentColor: "#f97316",
+          color1: "#f97316",
+          color2: "#ea580c",
+        },
+        {
+          id: 8,
+          title: "Advanced Networking II",
+          subtitle: "Subnetting, VLANs & Enterprise Infrastructure",
+          pbqType: "config-sim",
+          domains: [
+            "Networking",
+            "Hardware",
+            "Troubleshooting",
+            "Virtualization",
+            "Mobile Devices",
+          ],
+          domainColors: ["#1e3f2f", "#1e3a5f", "#3f1e1e", "#2d1e3f", "#3f2d1e"],
+          accentColor: "#06b6d4",
+          color1: "#06b6d4",
+          color2: "#0284c7",
+        },
+        {
+          id: 9,
+          title: "Hardware Failure & Recovery",
+          subtitle: "Fault Isolation, Data Recovery & Repair",
+          pbqType: "drag-drop",
+          domains: [
+            "Hardware",
+            "Troubleshooting",
+            "Storage",
+            "Networking",
+            "Mobile Devices",
+          ],
+          domainColors: ["#1e3a5f", "#3f1e1e", "#2d3f1e", "#1e3f2f", "#3f2d1e"],
+          accentColor: "#e879f9",
+          color1: "#e879f9",
+          color2: "#c026d3",
+        },
+        {
+          id: 10,
+          title: "Full Simulation Exam",
+          subtitle: "All Domains · CompTIA Authentic Style · Final Challenge",
+          pbqType: "config-sim",
+          domains: [
+            "Hardware",
+            "Networking",
+            "Troubleshooting",
+            "Mobile Devices",
+            "Virtualization",
+          ],
+          domainColors: ["#1e3a5f", "#1e3f2f", "#3f1e1e", "#3f2d1e", "#2d1e3f"],
+          accentColor: "#4f8ef7",
+          color1: "#4f8ef7",
+          color2: "#a78bfa",
+        },
+      ];
+
+      /* =====================================================
+     DASHBOARD INIT
+     ===================================================== */
+      function initDashboard() {
+        const allResults = Storage.loadAllResults();
+        UI.renderDashboard(EXAMS_META, allResults);
+      }
+
+      // Boot
+      initDashboard();
+    </script>
+  </body>
+</html>
